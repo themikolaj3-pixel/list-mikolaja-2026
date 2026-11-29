@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tajny Terminal Świętego Mikołaja | Akta Laponii</title>
+    <style>
+        :root {
+            --bg-dark: #0a0f18;
+            --bg-card: #121a29;
+            --bg-card-hover: #182338;
+            --gold: #f5b942;
+            --gold-dim: rgba(245, 185, 66, 0.15);
+            --red: #e63946;
+            --red-dim: rgba(230, 57, 70, 0.15);
+            --green: #2ec4b6;
+            --green-dim: rgba(46, 196, 182, 0.15);
+            --purple: #9d4edd;
+            --purple-dim: rgba(157, 78, 221, 0.15);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px 16px 60px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Bramka weryfikacyjna */
+        #gate-screen {
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--red-dim);
+            color: var(--red);
+            border: 1px solid rgba(230, 57, 70, 0.3);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .gate-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 28px 22px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .gate-card h1 {
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+            color: var(--gold);
+        }
+
+        .gate-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        .quiz-box {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .quiz-question {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 14px;
+            color: #fff;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-btn {
+            background: var(--bg-card-hover);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 12px 16px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-btn:hover {
+            border-color: var(--gold);
+            background: rgba(245, 185, 66, 0.1);
+        }
+
+        .quiz-btn.wrong {
+            border-color: var(--red);
+            background: var(--red-dim);
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        #gate-error {
+            color: var(--red);
+            font-size: 0.85rem;
+            min-height: 20px;
+            margin-top: 8px;
+        }
+
+        /* Główny ekran */
+        #main-screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            color: var(--gold);
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            line-height: 1.45;
+        }
+
+        /* Panel logowania Mikołaja */
+        .santa-login-card {
+            background: linear-gradient(135deg, rgba(245, 185, 66, 0.12), rgba(18, 26, 41, 0.95));
+            border: 1px solid rgba(245, 185, 66, 0.35);
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+        }
+
+        .santa-login-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .santa-login-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .sync-badge {
+            font-size: 0.72rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+        }
+
+        .sync-badge.live {
+            background: var(--green-dim);
+            color: var(--green);
+        }
+
+        .santa-input-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .santa-input {
+            flex: 1;
+            background: rgba(10, 15, 24, 0.8);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .santa-input:focus {
+            border-color: var(--gold);
+        }
+
+        .santa-save-btn {
+            background: var(--gold);
+            color: #0a0f18;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .santa-logged-info {
+            display: none;
+            margin-top: 8px;
+            font-size: 0.88rem;
+            color: var(--text-main);
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .change-name-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        /* Karta statusu grzeczności */
+        .status-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 22px;
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 8px;
+        }
+
+        .status-title {
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .status-score {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--green);
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 9px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--gold), var(--green));
+            border-radius: 999px;
+            transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .elf-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .elf-toggle {
+            background: none;
+            border: none;
+            color: var(--gold);
+            font-size: 0.82rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            text-decoration: underline;
+        }
+
+        .elf-edit-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .elf-edit-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .elf-report {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border);
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .elf-report ul {
+            padding-left: 18px;
+            margin-top: 6px;
+        }
+
+        .elf-report li {
+            margin-bottom: 5px;
+        }
+
+        .elf-editor-box {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .elf-textarea {
+            width: 100%;
+            min-height: 110px;
+            background: rgba(10, 15, 24, 0.85);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.84rem;
+            line-height: 1.45;
+            resize: vertical;
+            margin-bottom: 8px;
+        }
+
+        .elf-editor-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        /* Karty prezentów */
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .item-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            transition: transform 0.2s ease, border-color 0.2s ease, opacity 0.25s ease;
+        }
+
+        .item-card.booked {
+            border-color: rgba(46, 196, 182, 0.45);
+            background: rgba(18, 26, 41, 0.72);
+        }
+
+        /* Sekcja zdjęcia poglądowego */
+        .media-box {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            background: #0d1422;
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .media-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            cursor: zoom-in;
+            transition: transform 0.3s ease;
+        }
+
+        .media-box img:hover {
+            transform: scale(1.03);
+        }
+
+        .media-fallback {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 16px;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #18243b 0%, #0d1422 100%);
+            color: var(--text-muted);
+        }
+
+        .media-fallback-icon {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+
+        .media-fallback-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        .media-fallback-hint {
+            font-size: 0.72rem;
+            opacity: 0.65;
+            margin-top: 4px;
+            font-family: monospace;
+        }
+
+        .variant-caption {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(10, 15, 24, 0.85);
+            backdrop-filter: blur(6px);
+            color: #fff;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            max-width: 65%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .zoom-hint {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(10, 15, 24, 0.75);
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        .gallery-thumbs {
+            display: flex;
+            gap: 6px;
+            padding: 10px 16px 0;
+            flex-wrap: wrap;
+        }
+
+        .thumb-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            padding: 5px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .thumb-btn.active {
+            background: var(--gold-dim);
+            border-color: var(--gold);
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .thumb-btn.sub-booked {
+            border-color: rgba(46, 196, 182, 0.45);
+            color: var(--green);
+        }
+
+        .card-body {
+            padding: 16px 18px 18px;
+        }
+
+        .item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .item-title {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .booked-pill {
+            background: var(--green-dim);
+            color: var(--green);
+            border: 1px solid rgba(46, 196, 182, 0.4);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .item-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 14px;
+            white-space: pre-line;
+        }
+
+        /* Lista wariantów z indywidualnym wyborem */
+        .subitems-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .subitem-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.15s ease;
+        }
+
+        .subitem-row.active-preview {
+            border-color: rgba(245, 185, 66, 0.45);
+            background: rgba(245, 185, 66, 0.06);
+        }
+
+        .subitem-row.sub-row-booked {
+            border-color: rgba(46, 196, 182, 0.35);
+            background: rgba(46, 196, 182, 0.05);
+        }
+
+        .subitem-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .subitem-title {
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        .subitem-status {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .subitem-status strong {
+            color: var(--green);
+        }
+
+        /* Wskaźnik realizmu przy pozycjach marzycielskich */
+        .realism-wrap {
+            margin-bottom: 14px;
+            background: rgba(157, 78, 221, 0.08);
+            border: 1px solid rgba(157, 78, 221, 0.25);
+            padding: 10px 12px;
+            border-radius: 10px;
+        }
+
+        .realism-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.76rem;
+            color: #e9d5ff;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .realism-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .realism-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: var(--purple);
+        }
+
+        .links-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 13px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--gold);
+            color: #0a0f18;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .btn-nolink {
+            background: rgba(46, 196, 182, 0.12);
+            color: var(--green);
+            border: 1px dashed rgba(46, 196, 182, 0.4);
+        }
+
+        .nolink-toast {
+            display: none;
+            width: 100%;
+            margin-top: 4px;
+            font-size: 0.8rem;
+            color: var(--green);
+            background: rgba(46, 196, 182, 0.08);
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        /* Sekcja wyboru prezentu */
+        .booking-bar {
+            padding-top: 12px;
+            border-top: 1px dashed var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .booking-status-text {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .booking-status-text strong {
+            color: var(--green);
+        }
+
+        .btn-book {
+            background: var(--green);
+            color: #051b18;
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: none;
+            font-size: 0.8rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.15s ease;
+        }
+
+        .btn-book:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-unbook {
+            background: var(--red-dim);
+            color: var(--red);
+            border: 1px solid rgba(230, 57, 70, 0.35);
+            font-weight: 600;
+            padding: 7px 11px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-locked {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 7px 11px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            cursor: not-allowed;
+            white-space: nowrap;
+        }
+
+        /* Lightbox (podgląd pełnoekranowy) */
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 15, 0.92);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            cursor: zoom-out;
+        }
+
+        #lightbox img {
+            max-width: 95%;
+            max-height: 85vh;
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Stopka z uciekającym przyciskiem */
+        .footer-actions {
+            margin-top: 32px;
+            text-align: center;
+            padding: 24px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            position: relative;
+            min-height: 150px;
+        }
+
+        .footer-actions p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .footer-btns {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-approve {
+            background: var(--green);
+            color: #061816;
+            font-weight: 700;
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        #runaway-btn {
+            background: var(--red-dim);
+            color: var(--red);
+            border: 1px solid rgba(230, 57, 70, 0.4);
+            font-weight: 600;
+            padding: 12px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            position: relative;
+            transition: transform 0.15s ease;
+        }
+
+        #approve-msg {
+            display: none;
+            margin-top: 14px;
+            color: var(--gold);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="snow-canvas"></canvas>
+
+<!-- Lightbox do powiększania zdjęć -->
+<div id="lightbox" onclick="this.style.display='none'">
+    <img id="lightbox-img" src="" alt="Podgląd prezentu">
+</div>
+
+<div class="container">
+    <!-- EKRAN 1: BRAMKA WERYFIKACYJNA -->
+    <div id="gate-screen">
+        <div class="badge">🔒 Połączenie Szyfrowane • Laponia_North_Pole</div>
+        <div class="gate-card">
+            <h1>Tajne Akta Listu do Mikołaja</h1>
+            <p>Dostęp do listy życzeń jest chroniony protokołem Elfów. Potwierdź swoją tożsamość, aby odblokować dokumentację.</p>
+
+            <div class="quiz-box">
+                <div class="quiz-question">Pytanie kontrolne: Co jest oficjalnym paliwem napędowym Świętego Mikołaja w grudniową noc?</div>
+                <div class="quiz-options">
+                    <button class="quiz-btn" onclick="checkAnswer(false, this)">A) Sałatka jarzynowa z majonezem</button>
+                    <button class="quiz-btn" onclick="checkAnswer(true, this)">B) Ciepłe mleko i kruche ciasteczka (oraz kawa)</button>
+                    <button class="quiz-btn" onclick="checkAnswer(false, this)">C) Woda z kiszonych ogórków</button>
+                </div>
+                <div id="gate-error"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EKRAN 2: WŁAŚCIWY LIST -->
+    <div id="main-screen">
+        <header>
+            <div class="badge">🎄 Raport Zweryfikowany • Edycja 2026</div>
+            <h1>Oficjalna Lista Mikołaja</h1>
+            <p>Mała ściągawka dla Świętego Mikołaja i jego pomocników — wpisz swoje imię i kliknij przy wybranej rzeczy, żeby wszystko zagrało pod choinką ✨</p>
+        </header>
+
+        <!-- Panel logowania Mikołaja -->
+        <div class="santa-login-card">
+            <div class="santa-login-top">
+                <span class="santa-login-title">🎅 Kto przegląda listę?</span>
+                <span class="sync-badge" id="sync-status">Tryb lokalny (brak bazy)</span>
+            </div>
+            <div class="santa-input-row" id="santa-form">
+                <input type="text" id="santa-name-input" class="santa-input" placeholder="Wpisz swoje imię (np. Zuzia, Paweł, Elf...)" maxlength="25">
+                <button class="santa-save-btn" onclick="saveSantaName()">Zapisz</button>
+            </div>
+            <div class="santa-logged-info" id="santa-logged">
+                <span>Zalogowano jako: <strong style="color: var(--gold);" id="current-santa-display"></strong></span>
+                <button class="change-name-btn" onclick="editSantaName()">Zmień imię</button>
+            </div>
+        </div>
+
+        <!-- Status grzeczności (z możliwością własnej edycji) -->
+        <div class="status-card">
+            <div class="status-header">
+                <span class="status-title">Indeks Grzeczności (Audyt Roczny)</span>
+                <span class="status-score">91% — Wzorowy bilans</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="niceness-bar"></div>
+            </div>
+            <div class="elf-controls">
+                <button class="elf-toggle" onclick="toggleReport()">Zobacz uzasadnienie komisji Elfów ▾</button>
+                <button class="elf-edit-btn" onclick="toggleElfEditor()">✏️ Edytuj uzasadnienie</button>
+            </div>
+
+            <div class="elf-report" id="elf-report">
+                <strong>Notatka służbowa z Bieguna Północnego:</strong>
+                <ul id="elf-reasons-list"></ul>
+            </div>
+
+            <div class="elf-editor-box" id="elf-editor">
+                <textarea id="elf-textarea" class="elf-textarea" placeholder="Wpisz każdy punkt w nowej linijce..."></textarea>
+                <div class="elf-editor-actions">
+                    <button class="change-name-btn" onclick="resetElfReasons()">Przywróć domyślne</button>
+                    <button class="santa-save-btn" onclick="saveElfReasons()">Zapisz punkty</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Jedna wspólna lista wszystkich prezentów -->
+        <div id="items-container" class="items-list"></div>
+
+        <!-- Stopka z uciekającym przyciskiem -->
+        <div class="footer-actions" id="footer-box">
+            <p>Decyzja należy do Rady Mikołajowej. Jakie jest stanowisko Laponii?</p>
+            <div class="footer-btns">
+                <button class="btn-approve" onclick="approveList()">✅ Zatwierdzam i wysyłam Elfy</button>
+                <button id="runaway-btn" onmouseover="moveButton()" ontouchstart="moveButton()">❌ Odrzuć list (Brak budżetu)</button>
+            </div>
+            <div id="approve-msg">🎅 Zapisano w bazie Laponii! Renifery już grzeją silniki. Wesołych Świąt!</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // =========================================================================
+    // KONFIGURACJA BAZY DANYCH FIREBASE (żeby cała rodzina widziała wybory)
+    // Wklej tutaj swój adres z Firebase Realtime Database (bez ukośnika na końcu)
+    // np. "https://moj-list-mikolaja-default-rtdb.europe-west1.firebasedatabase.app"
+    // =========================================================================
+    const FIREBASE_DB_URL = https://list-mikolaja-default-rtdb.europe-west1.firebasedatabase.app
+
+    // Domyślne wskaźniki bycia grzecznym (możesz je też edytować bezpośrednio na stronie)
+    const defaultElfReasons = [
+        "+35%: Przeprowadzka na 23 metry na Kasprzaka ogarnięta bez wezwania pogotowia",
+        "+30%: Wdrożenie się w nową robotę na infolinii bez utraty głosu, cierpliwości i wiary w ludzkość.",
+        "+30%: Konsekwentne podejście do powtórki semestru z ratownictwa medycznego (tym razem wchodzi na czysto, bez dogrywek).",
+        "-4%: Ujemne punkty za przekroczenie dopuszczalnej dawki kofeiny na mieszkańca Łodzi i chodzenie spać grubo po północy."
+    ];
+
+    const wishlistItems = [
+        {
+            id: "winyle",
+            title: "Płyty winylowe do kolekcji (wybierz konkretny tytuł)",
+            desc: "Nowe pozycje na półkę. Kliknij wybrany album, aby podejrzeć okładkę, i wybierz konkretną płytę osobno:",
+            fallbackIcon: "💿",
+            individualVariants: true,
+            images: [
+                { id: "winyl-depeche", src: "img/winyl-depeche.jpg", label: "Depeche Mode – Spirit" },
+                { id: "winyl-tame", src: "img/winyl-tame.jpg", label: "Tame Impala – Currents" },
+                { id: "winyl-motley", src: "img/winyl-motley.jpg", label: "Mötley Crüe – Dr. Feelgood" },
+                { id: "winyl-rainbow", src: "img/winyl-rainbow.jpg", label: "Rainbow – Ritchie Blackmore’s Rainbow" },
+                { id: "winyl-pf-dsotm", src: "img/winyl-pf-dsotm.jpg", label: "Pink Floyd – The Dark Side of the Moon" },
+                { id: "winyl-pf-wall", src: "img/winyl-pf-wall.jpg", label: "Pink Floyd – The Wall" },
+                { id: "winyl-ds-communique", src: "img/winyl-ds-communique.jpg", label: "Dire Straits – Communiqué" },
+                { id: "winyl-ds-selftitled", src: "img/winyl-ds-selftitled.jpg", label: "Dire Straits – Dire Straits" },
+                { id: "winyl-ds-brothers", src: "img/winyl-ds-brothers.jpg", label: "Dire Straits – Brothers in Arms" }
+            ],
+            links: []
+        },
+        {
+            id: "akcesoria-audio",
+            title: "Akcesoria audio i do pielęgnacji winyli",
+            desc: "Drobiazgi poprawiające klimat odsłuchu: podkładki antywibracyjne pod kolumny, świecąca podstawka „Now Playing” na aktualnie grającą płytę albo zestaw/akcesoria do czyszczenia winyli i igły.",
+            fallbackIcon: "🔊",
+            images: [
+                { src: "img/akcesoria-audio.jpg", label: "Akcesoria audio / Now Playing" }
+            ],
+            links: []
+        },
+        {
+            id: "minipresso-gr2",
+            title: "Przenośny ekspres Wacaco Minipresso GR2",
+            desc: "Kieszonkowy ekspres ciśnieniowy na mieloną kawę — daje prawdziwe espresso z cremą (super pod małą czarną, jako baza do mleka i na wyjazd do Szwecji).",
+            fallbackIcon: "☕",
+            images: [
+                { src: "img/minipresso.jpg", label: "Wacaco Minipresso GR2" }
+            ],
+            links: [
+                { label: "Zobacz w RTV EURO AGD", url: "https://www.euro.com.pl/ekspresy-cisnieniowe/wacaco-minipresso-gr2.bhtml" }
+            ]
+        },
+        {
+            id: "czapka-zimowa",
+            title: "Czapka zimowa beanie (kremowa / beżowa)",
+            desc: "Głęboka czapka z wywijanym mankietem w jasnym, kremowo-beżowym odcieniu (super pasuje pod kurtkę). Do wyboru trzy modele poniżej:",
+            fallbackIcon: "🧶",
+            images: [
+                { src: "img/czapka-napapijri.jpg", label: "Napapijri Beige Dimity" },
+                { src: "img/czapka-columbia-white.jpg", label: "Columbia City Trek White" },
+                { src: "img/czapka-columbia-tea.jpg", label: "Columbia Tea Light" }
+            ],
+            links: [
+                { label: "Napapijri (Zalando)", url: "https://www.zalando.pl/napapijri-czapka-beige-dimity-na652b00i-a11.html" },
+                { label: "Columbia City Trek", url: "https://www.kohls.com/product/prd-8674069/mens-columbia-city-trek-heavyweight-beanie.jsp?color=White&topSkuId=55206467" },
+                { label: "Columbia Tea Light", url: "https://www.zalando.pl/columbia-unisex-czapka-tea-light-c2344e01i-k18.html" }
+            ]
+        },
+        {
+            id: "pojemniki-przyprawy",
+            title: "Zestaw pojemników na przyprawy",
+            desc: "Praktyczny, uporządkowany zestaw słoiczków/pojemników na przyprawy do kuchni w nowym mieszkaniu.",
+            fallbackIcon: "🧂",
+            images: [
+                { src: "img/pojemniki-przyprawy.jpg", label: "Pojemniki na przyprawy" }
+            ],
+            links: [
+                { label: "Zobacz na Amazon.pl", url: "https://www.amazon.pl/dp/B0FWK5V3DP/" }
+            ]
+        },
+        {
+            id: "koszulki-hm",
+            title: "Koszulki basic H&M",
+            desc: "Klasyczne, gładkie koszulki na co dzień w dwóch sprawdzonych wariantach kolorystycznych.",
+            fallbackIcon: "👕",
+            images: [
+                { src: "img/koszulka-hm-1.jpg", label: "Wariant 1" },
+                { src: "img/koszulka-hm-2.jpg", label: "Wariant 2" }
+            ],
+            links: [
+                { label: "Wariant 1 (H&M)", url: "https://www2.hm.com/pl_pl/productpage.0945531012.html" },
+                { label: "Wariant 2 (H&M)", url: "https://www2.hm.com/pl_pl/productpage.0945531066.html" }
+            ]
+        },
+        {
+            id: "lego-srednie",
+            title: "Zestaw LEGO (Technic / Star Wars)",
+            desc: "Coś na zimowe wieczory do złożenia na półkę — do wyboru Toyota Supra MK4, Mitsubishi Eclipse albo powiększona figurka Luke'a Skywalkera.",
+            fallbackIcon: "🧱",
+            images: [
+                { src: "img/lego-supra.jpg", label: "Toyota Supra MK4 (42204)" },
+                { src: "img/lego-eclipse.jpg", label: "Mitsubishi Eclipse (42229)" },
+                { src: "img/lego-luke.jpg", label: "Luke Skywalker (75482)" }
+            ],
+            links: [
+                { label: "Toyota Supra MK4 (Empik)", url: "https://www.empik.com/lego-technic-klocki-fast-and-furious-toyota-supra-mk4-42204-lego,p1576044395,zabawki-p" },
+                { label: "Mitsubishi Eclipse (Empik)", url: "https://www.empik.com/lego-technic-samochod-fast-and-furious-mitsubishi-eclipse-42229-lego,p1727093917,zabawki-p" },
+                { label: "Luke Skywalker (LEGO)", url: "https://www.lego.com/pl-pl/product/up-scaled-luke-skywalker-minifigure-75482" }
+            ]
+        },
+        {
+            id: "lampa-pokoj",
+            title: "Lampa stojąca lub biurkowa do pokoju",
+            desc: "Jakaś ładna lampa stojąca albo biurkowa dająca ciepłe, wieczorne światło do nowego mieszkania.",
+            fallbackIcon: "💡",
+            images: [
+                { src: "img/lampa.jpg", label: "Lampa do mieszkania" }
+            ],
+            links: []
+        },
+        {
+            id: "plecak-tnf",
+            title: "Plecak The North Face Borealis Classic (z naszywkami)",
+            desc: "Solidny, pakowny plecak — przyda się idealnie m.in. na zimowy wyjazd do Szwecji i na co dzień. Do wyboru dwa warianty kolorystyczne:",
+            fallbackIcon: "🎒",
+            images: [
+                { src: "img/plecak-tnf-1.jpg", label: "Wariant 1: Stone Slab / TNF Black" },
+                { src: "img/plecak-tnf-2.jpg", label: "Wariant 2: Sklep TNF" }
+            ],
+            links: [
+                { label: "Wariant 1 (Outdoorzy)", url: "https://outdoorzy.pl/the-north-face-plecak-borealis-classic-patch-stone-slab-tnf-black-pa" },
+                { label: "Wariant 2 (Oficjalny sklep TNF)", url: "https://www.thenorthface.com/pl-pl/p/torby-and-wyposazenie-211747/plecak-z-naszywkami-borealis-classic-NF0A8KE8?color=UR0&size=OS" }
+            ]
+        },
+        {
+            id: "bluza-scuffers",
+            title: "Bluza Scuffers (wybrany model)",
+            desc: "Porządna, ciężka bluza z kapturem — do wyboru jeden z trzech modeli poniżej.",
+            fallbackIcon: "🧥",
+            images: [
+                { src: "img/bluza-scuffers-worldwide.jpg", label: "Worldwide Blue" },
+                { src: "img/bluza-scuffers-dark.jpg", label: "Raw Dark" },
+                { src: "img/bluza-scuffers-blue.jpg", label: "Raw Blue" }
+            ],
+            links: [
+                { label: "Worldwide Blue", url: "https://scuffers.com/products/worldwide-blue-hoodie?variant=53880729633096" },
+                { label: "Raw Dark", url: "https://scuffers.com/products/raw-dark-hoodie?variant=53880620712264" },
+                { label: "Raw Blue", url: "https://scuffers.com/products/raw-blue-hoodie?variant=53880661442888" }
+            ]
+        },
+        {
+            id: "lego-skyline",
+            title: "LEGO Technic Nissan Skyline GT-R (42210)",
+            desc: "Większy model z serii Technic z detalami silnika i napędu do złożenia na półkę.",
+            fallbackIcon: "🏎️",
+            images: [
+                { src: "img/lego-skyline.jpg", label: "LEGO Technic Skyline GT-R (42210)" }
+            ],
+            links: [
+                { label: "Zobacz w Media Markt", url: "https://mediamarkt.pl/pl/product/_klocki-lego-technic-nissan-skyline-gt-r-42210-wielokolorowy-1499450.html" }
+            ]
+        },
+        {
+            id: "airpods-pro-3",
+            title: "Apple AirPods Pro 3 ANC",
+            desc: "Słuchawki z wyższej półki — idealne do wyciszenia świata w komunikacji miejskiej i na siłowni.",
+            realism: 15,
+            realismText: "15% (Poziom: Wielka Zrzutka)",
+            fallbackIcon: "🎧",
+            images: [
+                { src: "img/airpods.jpg", label: "Apple AirPods Pro 3" }
+            ],
+            links: [
+                { label: "Zobacz w x-kom", url: "https://www.x-kom.pl/p/1362333-sluchawki-bezprzewodowe-apple-airpods-pro-3-anc.html" }
+            ]
+        },
+        {
+            id: "apple-watch-12",
+            title: "Apple Watch Series 12",
+            desc: "Komputer na nadgarstek z najwyższej półki. Wrzucam z pełną świadomością, że to już waga ciężka dla budżetu Laponii.",
+            realism: 5,
+            realismText: "5% (Wymagany hojny sponsor z Bieguna)",
+            fallbackIcon: "⌚",
+            images: [
+                { src: "img/apple-watch.jpg", label: "Apple Watch Series 12" }
+            ],
+            links: [
+                { label: "Zobacz na Apple.pl", url: "https://www.apple.com/pl/apple-watch-series-12/" }
+            ]
+        },
+        {
+            id: "lego-venator",
+            title: "LEGO 75367 Star Wars Gwiezdny Niszczyciel typu Venator",
+            desc: "Krążownik Republiki o długości ponad metra. Pozycja czysto marzycielska — chyba że Mikołaj trafił szóstkę w Totka.",
+            realism: 1,
+            realismText: "0.1% (Wymagany cud w Laponii)",
+            fallbackIcon: "🚀",
+            images: [
+                { src: "img/venator.jpg", label: "LEGO UCS Venator 75367" }
+            ],
+            links: [
+                { label: "Zobacz w Media Expert", url: "https://www.mediaexpert.pl/zabawki/lego/lego/lego-75367-star-wars-gwiezdny-niszczyciel-typu-venator" }
+            ]
+        }
+    ];
+
+    let currentSanta = localStorage.getItem("santa_user_name") || "";
+    let bookings = {};
+    let activeImageIdx = {};
+
+    // Wskaźniki grzeczności
+    function getElfReasons() {
+        const saved = localStorage.getItem("santa_elf_reasons");
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            } catch (e) {}
+        }
+        return defaultElfReasons;
+    }
+
+    function renderElfReasons() {
+        const listEl = document.getElementById("elf-reasons-list");
+        const reasons = getElfReasons();
+        listEl.innerHTML = reasons.map(r => {
+            const parts = r.split(":");
+            if (parts.length > 1) {
+                return `<li><strong>${parts[0]}:</strong>${parts.slice(1).join(":")}</li>`;
+            }
+            return `<li>${r}</li>`;
+        }).join("");
+    }
+
+    function toggleElfEditor() {
+        const editor = document.getElementById("elf-editor");
+        const report = document.getElementById("elf-report");
+        if (editor.style.display === "block") {
+            editor.style.display = "none";
+        } else {
+            report.style.display = "none";
+            document.getElementById("elf-textarea").value = getElfReasons().join("\n");
+            editor.style.display = "block";
+        }
+    }
+
+    function saveElfReasons() {
+        const raw = document.getElementById("elf-textarea").value;
+        const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
+        if (lines.length === 0) {
+            alert("Wpisz przynajmniej jeden powód!");
+            return;
+        }
+        localStorage.setItem("santa_elf_reasons", JSON.stringify(lines));
+        renderElfReasons();
+        document.getElementById("elf-editor").style.display = "none";
+        document.getElementById("elf-report").style.display = "block";
+    }
+
+    function resetElfReasons() {
+        localStorage.removeItem("santa_elf_reasons");
+        document.getElementById("elf-textarea").value = defaultElfReasons.join("\n");
+        renderElfReasons();
+    }
+
+    // Synchronizacja wyborów
+    async function loadBookings() {
+        const badge = document.getElementById("sync-status");
+        if (FIREBASE_DB_URL && FIREBASE_DB_URL.startsWith("http")) {
+            try {
+                const res = await fetch(`${FIREBASE_DB_URL}/bookings.json`);
+                const data = await res.json();
+                bookings = data || {};
+                badge.textContent = "🟢 Synchronizacja na żywo";
+                badge.classList.add("live");
+            } catch (e) {
+                badge.textContent = "⚠️ Błąd połączenia z bazą";
+            }
+        } else {
+            const local = localStorage.getItem("santa_local_bookings");
+            bookings = local ? JSON.parse(local) : {};
+            badge.textContent = "Tryb podglądu (dodaj Firebase dla syncu)";
+        }
+        renderItems();
+    }
+
+    async function persistBookings() {
+        if (FIREBASE_DB_URL && FIREBASE_DB_URL.startsWith("http")) {
+            try {
+                await fetch(`${FIREBASE_DB_URL}/bookings.json`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(bookings)
+                });
+            } catch (e) {
+                alert("Nie udało się zapisać wyboru w chmurze. Sprawdź połączenie z internetem.");
+            }
+        } else {
+            localStorage.setItem("santa_local_bookings", JSON.stringify(bookings));
+        }
+        renderItems();
+    }
+
+    function updateSantaUI() {
+        const form = document.getElementById("santa-form");
+        const logged = document.getElementById("santa-logged");
+        const display = document.getElementById("current-santa-display");
+        if (currentSanta) {
+            form.style.display = "none";
+            logged.style.display = "flex";
+            display.textContent = currentSanta;
+        } else {
+            form.style.display = "flex";
+            logged.style.display = "none";
+        }
+    }
+
+    function saveSantaName() {
+        const val = document.getElementById("santa-name-input").value.trim();
+        if (!val) {
+            alert("Wpisz najpierw swoje imię lub ksywkę, żeby było wiadomo kto wybiera prezent!");
+            return;
+        }
+        currentSanta = val;
+        localStorage.setItem("santa_user_name", currentSanta);
+        updateSantaUI();
+        renderItems();
+    }
+
+    function editSantaName() {
+        document.getElementById("santa-name-input").value = currentSanta;
+        currentSanta = "";
+        updateSantaUI();
+        renderItems();
+    }
+
+    async function toggleBooking(targetId) {
+        if (!currentSanta) {
+            const input = document.getElementById("santa-name-input");
+            input.focus();
+            input.scrollIntoView({ behavior: "smooth", block: "center" });
+            alert("Najpierw wpisz swoje imię w ramce na górze strony („Kto przegląda listę?”)!");
+            return;
+        }
+
+        let list = bookings[targetId] || [];
+        if (!Array.isArray(list)) list = [list];
+
+        const alreadyMine = list.includes(currentSanta);
+
+        if (alreadyMine) {
+            list = list.filter(name => name !== currentSanta);
+        } else {
+            if (list.length > 0) {
+                alert(`Ta pozycja została już wybrana przez: ${list[0]}!`);
+                return;
+            }
+            list.push(currentSanta);
+        }
+
+        if (list.length === 0) {
+            delete bookings[targetId];
+        } else {
+            bookings[targetId] = list;
+        }
+
+        await persistBookings();
+    }
+
+    function checkAnswer(isCorrect, btn) {
+        const errorEl = document.getElementById("gate-error");
+        if (isCorrect) {
+            document.getElementById("gate-screen").style.display = "none";
+            document.getElementById("main-screen").style.display = "block";
+            updateSantaUI();
+            renderElfReasons();
+            setTimeout(() => {
+                document.getElementById("niceness-bar").style.width = "91%";
+            }, 200);
+            loadBookings();
+            if (FIREBASE_DB_URL) setInterval(loadBookings, 10000);
+        } else {
+            btn.classList.add("wrong");
+            errorEl.textContent = "Błąd autoryzacji! Prawdziwy Mikołaj wie, co leży przy kominku.";
+            setTimeout(() => btn.classList.remove("wrong"), 400);
+        }
+    }
+
+    function toggleReport() {
+        const rep = document.getElementById("elf-report");
+        const editor = document.getElementById("elf-editor");
+        editor.style.display = "none";
+        rep.style.display = rep.style.display === "block" ? "none" : "block";
+    }
+
+    function selectVariantImage(itemId, imgIndex) {
+        activeImageIdx[itemId] = imgIndex;
+        renderItems();
+    }
+
+    function openLightbox(src) {
+        const lb = document.getElementById("lightbox");
+        document.getElementById("lightbox-img").src = src;
+        lb.style.display = "flex";
+    }
+
+    function renderItems() {
+        const container = document.getElementById("items-container");
+        container.innerHTML = "";
+
+        wishlistItems.forEach(item => {
+            const imgIndex = activeImageIdx[item.id] || 0;
+            const currentImgObj = item.images[imgIndex] || item.images[0];
+
+            // Miniatury pod zdjęciem
+            let thumbsHtml = "";
+            if (item.images.length > 1) {
+                thumbsHtml = `<div class="gallery-thumbs">` +
+                    item.images.map((im, i) => {
+                        const subBooked = item.individualVariants && im.id && bookings[im.id] && bookings[im.id].length > 0;
+                        return `
+                            <button class="thumb-btn ${i === imgIndex ? 'active' : ''} ${subBooked ? 'sub-booked' : ''}" onclick="selectVariantImage('${item.id}', ${i})">
+                                ${subBooked ? '✅ ' : ''}${im.label}
+                            </button>
+                        `;
+                    }).join("") +
+                `</div>`;
+            }
+
+            // Pasek realizmu przy pozycjach z górnej półki
+            let realismHtml = "";
+            if (item.realism !== undefined) {
+                realismHtml = `
+                    <div class="realism-wrap">
+                        <div class="realism-label">
+                            <span>Wskaźnik realizmu</span>
+                            <span>${item.realismText}</span>
+                        </div>
+                        <div class="realism-bar">
+                            <div class="realism-fill" style="width: ${item.realism}%;"></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Przyciski linków
+            let linksHtml = "";
+            if (item.links && item.links.length > 0) {
+                linksHtml = item.links.map((l, i) => `
+                    <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="action-btn ${i === 0 ? 'btn-primary' : 'btn-secondary'}">
+                        🔗 ${l.label}
+                    </a>
+                `).join("");
+            } else if (!item.individualVariants) {
+                const toastId = `toast-${item.id}`;
+                linksHtml = `
+                    <button class="action-btn btn-nolink" onclick="document.getElementById('${toastId}').style.display='block'">
+                        🎁 Dowolny sklep / Inwencja Elfów
+                    </button>
+                    <div id="${toastId}" class="nolink-toast">✨ Brak sztywnego linku — tu liczy się kreatywność i oko Świętego Mikołaja!</div>
+                `;
+            }
+
+            // Logika wyboru: indywidualne warianty (winyle) vs pojedynczy prezent
+            let topBadgeHtml = "";
+            let bookingSectionHtml = "";
+            let isWholeCardBooked = false;
+
+            if (item.individualVariants) {
+                const bookedCount = item.images.filter(im => im.id && bookings[im.id] && bookings[im.id].length > 0).length;
+                if (bookedCount > 0) {
+                    topBadgeHtml = `<div class="booked-pill">✅ Wybrano: ${bookedCount}/${item.images.length}</div>`;
+                }
+
+                const rowsHtml = item.images.map((im, i) => {
+                    const subBookings = Array.isArray(bookings[im.id]) ? bookings[im.id] : (bookings[im.id] ? [bookings[im.id]] : []);
+                    const isMine = currentSanta && subBookings.includes(currentSanta);
+                    const isOthers = subBookings.length > 0 && !isMine;
+
+                    let statusLine = `<span>Dostępna</span>`;
+                    let btnLine = `<button class="btn-book" onclick="toggleBooking('${im.id}')">🎁 Wybieram</button>`;
+
+                    if (isMine) {
+                        statusLine = `Wybrane przez: <strong>Ciebie (${currentSanta})</strong>`;
+                        btnLine = `<button class="btn-unbook" onclick="toggleBooking('${im.id}')">Anuluj</button>`;
+                    } else if (isOthers) {
+                        statusLine = `Wybrane przez: <strong>${subBookings[0]}</strong>`;
+                        btnLine = `<button class="btn-locked" disabled>🔒 Wybrane</button>`;
+                    }
+
+                    return `
+                        <div class="subitem-row ${i === imgIndex ? 'active-preview' : ''} ${subBookings.length > 0 ? 'sub-row-booked' : ''}">
+                            <div class="subitem-info" onclick="selectVariantImage('${item.id}', ${i})">
+                                <span class="subitem-title">💿 ${im.label}</span>
+                                <span class="subitem-status">${statusLine}</span>
+                            </div>
+                            ${btnLine}
+                        </div>
+                    `;
+                }).join("");
+
+                bookingSectionHtml = `<div class="subitems-list">${rowsHtml}</div>`;
+            } else {
+                const itemBookings = Array.isArray(bookings[item.id]) ? bookings[item.id] : (bookings[item.id] ? [bookings[item.id]] : []);
+                const isBookedByMe = currentSanta && itemBookings.includes(currentSanta);
+                const isBookedByOthers = itemBookings.length > 0 && !isBookedByMe;
+                isWholeCardBooked = itemBookings.length > 0;
+
+                if (itemBookings.length > 0) {
+                    topBadgeHtml = `<div class="booked-pill">✅ ${itemBookings[0]}</div>`;
+                }
+
+                let statusText = "Status: <span>Dostępne do wzięcia</span>";
+                let bookBtnHtml = "";
+
+                if (isBookedByMe) {
+                    statusText = `Wybrane przez: <strong>Ciebie (${currentSanta})</strong>`;
+                    bookBtnHtml = `<button class="btn-unbook" onclick="toggleBooking('${item.id}')">Anuluj wybór</button>`;
+                } else if (isBookedByOthers) {
+                    statusText = `Wybrane przez: <strong>${itemBookings[0]}</strong>`;
+                    bookBtnHtml = `<button class="btn-locked" disabled>🔒 Wybrane</button>`;
+                } else {
+                    bookBtnHtml = `<button class="btn-book" onclick="toggleBooking('${item.id}')">🎁 Wybieram ten prezent</button>`;
+                }
+
+                bookingSectionHtml = `
+                    <div class="booking-bar">
+                        <div class="booking-status-text">${statusText}</div>
+                        ${bookBtnHtml}
+                    </div>
+                `;
+            }
+
+            const card = document.createElement("div");
+            card.className = `item-card ${isWholeCardBooked ? 'booked' : ''}`;
+            card.innerHTML = `
+                <div class="media-box">
+                    <span class="variant-caption">${currentImgObj.label}</span>
+                    <span class="zoom-hint">🔍 Kliknij, aby powiększyć</span>
+                    <img src="${currentImgObj.src}" alt="${item.title}"
+                         onclick="openLightbox('${currentImgObj.src}')"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="media-fallback">
+                        <div class="media-fallback-icon">${item.fallbackIcon}</div>
+                        <div class="media-fallback-label">${currentImgObj.label}</div>
+                        <div class="media-fallback-hint">Wrzuć zdjęcie jako: ${currentImgObj.src}</div>
+                    </div>
+                </div>
+                ${thumbsHtml}
+                <div class="card-body">
+                    <div class="item-top">
+                        <div class="item-title">${item.title}</div>
+                        ${topBadgeHtml}
+                    </div>
+                    <div class="item-desc">${item.desc}</div>
+                    ${realismHtml}
+                    ${linksHtml ? `<div class="links-wrap">${linksHtml}</div>` : ''}
+                    ${bookingSectionHtml}
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function moveButton() {
+        const btn = document.getElementById("runaway-btn");
+        const x = (Math.random() - 0.5) * 180;
+        const y = (Math.random() - 0.5) * 80;
+        btn.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    function approveList() {
+        document.getElementById("approve-msg").style.display = "block";
+    }
+
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener("resize", () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    });
+
+    const flakes = Array.from({ length: 55 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.5 + 1,
+        d: Math.random() * 1 + 0.4
+    }));
+
+    function drawSnow() {
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+        ctx.beginPath();
+        flakes.forEach(f => {
+            ctx.moveTo(f.x, f.y);
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        });
+        ctx.fill();
+        flakes.forEach(f => {
+            f.y += f.d;
+            f.x += Math.sin(f.y * 0.01) * 0.4;
+            if (f.y > height) {
+                f.y = -5;
+                f.x = Math.random() * width;
+            }
+        });
+        requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+</script>
+</body>
+</html>
