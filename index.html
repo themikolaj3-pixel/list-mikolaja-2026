@@ -15,8 +15,6 @@
             --red-dim: rgba(230, 57, 70, 0.15);
             --green: #2ec4b6;
             --green-dim: rgba(46, 196, 182, 0.15);
-            --purple: #9d4edd;
-            --purple-dim: rgba(157, 78, 221, 0.15);
             --text-main: #f1f5f9;
             --text-muted: #94a3b8;
             --border: rgba(255, 255, 255, 0.08);
@@ -633,37 +631,6 @@
             color: var(--green);
         }
 
-        /* Wskaźnik realizmu przy pozycjach marzycielskich */
-        .realism-wrap {
-            margin-bottom: 14px;
-            background: rgba(157, 78, 221, 0.08);
-            border: 1px solid rgba(157, 78, 221, 0.25);
-            padding: 10px 12px;
-            border-radius: 10px;
-        }
-
-        .realism-label {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.76rem;
-            color: #e9d5ff;
-            margin-bottom: 6px;
-            font-weight: 600;
-        }
-
-        .realism-bar {
-            height: 6px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 999px;
-            overflow: hidden;
-        }
-
-        .realism-fill {
-            height: 100%;
-            border-radius: 999px;
-            background: var(--purple);
-        }
-
         .links-wrap {
             display: flex;
             flex-wrap: wrap;
@@ -913,7 +880,7 @@
             </div>
         </div>
 
-        <!-- Status grzeczności (z możliwością własnej edycji) -->
+        <!-- Status grzeczności -->
         <div class="status-card">
             <div class="status-header">
                 <span class="status-title">Indeks Grzeczności (Audyt Roczny)</span>
@@ -941,7 +908,7 @@
             </div>
         </div>
 
-        <!-- Jedna wspólna lista wszystkich prezentów -->
+        <!-- Lista prezentów -->
         <div id="items-container" class="items-list"></div>
 
         <!-- Stopka z uciekającym przyciskiem -->
@@ -964,9 +931,8 @@
     // =========================================================================
     const FIREBASE_DB_URL = "[https://list-mikolaja-default-rtdb.europe-west1.firebasedatabase.app](https://list-mikolaja-default-rtdb.europe-west1.firebasedatabase.app)";
 
-    // Domyślne wskaźniki bycia grzecznym (możesz je też edytować bezpośrednio na stronie)
     const defaultElfReasons = [
-        "+35%: Przeprowadzka na 23 metry na Kasprzaka ogarnięta bez wezwania pogotowia",
+        "+35%: Przeprowadzka na 23 metry ogarnięta bez wezwania pogotowia ani rozwodu z meblami z IKEA.",
         "+30%: Wdrożenie się w nową robotę na infolinii bez utraty głosu, cierpliwości i wiary w ludzkość.",
         "+30%: Konsekwentne podejście do powtórki semestru z ratownictwa medycznego (tym razem wchodzi na czysto, bez dogrywek).",
         "-4%: Ujemne punkty za przekroczenie dopuszczalnej dawki kofeiny na mieszkańca Łodzi i chodzenie spać grubo po północy."
@@ -1083,20 +1049,6 @@
             links: []
         },
         {
-            id: "plecak-tnf",
-            title: "Plecak The North Face Borealis Classic (z naszywkami)",
-            desc: "Solidny, pakowny plecak — przyda się idealnie m.in. na zimowy wyjazd do Szwecji i na co dzień. Do wyboru dwa warianty kolorystyczne:",
-            fallbackIcon: "🎒",
-            images: [
-                { src: "img/plecak-tnf-1.jpg", label: "Wariant 1: Stone Slab / TNF Black" },
-                { src: "img/plecak-tnf-2.jpg", label: "Wariant 2: Sklep TNF" }
-            ],
-            links: [
-                { label: "Wariant 1 (Outdoorzy)", url: "https://outdoorzy.pl/the-north-face-plecak-borealis-classic-patch-stone-slab-tnf-black-pa" },
-                { label: "Wariant 2 (Oficjalny sklep TNF)", url: "https://www.thenorthface.com/pl-pl/p/torby-and-wyposazenie-211747/plecak-z-naszywkami-borealis-classic-NF0A8KE8?color=UR0&size=OS" }
-            ]
-        },
-        {
             id: "bluza-scuffers",
             title: "Bluza Scuffers (wybrany model)",
             desc: "Porządna, ciężka bluza z kapturem — do wyboru jeden z trzech modeli poniżej.",
@@ -1122,48 +1074,6 @@
             ],
             links: [
                 { label: "Zobacz w Media Markt", url: "https://mediamarkt.pl/pl/product/_klocki-lego-technic-nissan-skyline-gt-r-42210-wielokolorowy-1499450.html" }
-            ]
-        },
-        {
-            id: "airpods-pro-3",
-            title: "Apple AirPods Pro 3 ANC",
-            desc: "Słuchawki z wyższej półki — idealne do wyciszenia świata w komunikacji miejskiej i na siłowni.",
-            realism: 15,
-            realismText: "15% (Poziom: Wielka Zrzutka)",
-            fallbackIcon: "🎧",
-            images: [
-                { src: "img/airpods.jpg", label: "Apple AirPods Pro 3" }
-            ],
-            links: [
-                { label: "Zobacz w x-kom", url: "https://www.x-kom.pl/p/1362333-sluchawki-bezprzewodowe-apple-airpods-pro-3-anc.html" }
-            ]
-        },
-        {
-            id: "apple-watch-12",
-            title: "Apple Watch Series 12",
-            desc: "Komputer na nadgarstek z najwyższej półki. Wrzucam z pełną świadomością, że to już waga ciężka dla budżetu Laponii.",
-            realism: 5,
-            realismText: "5% (Wymagany hojny sponsor z Bieguna)",
-            fallbackIcon: "⌚",
-            images: [
-                { src: "img/apple-watch.jpg", label: "Apple Watch Series 12" }
-            ],
-            links: [
-                { label: "Zobacz na Apple.pl", url: "https://www.apple.com/pl/apple-watch-series-12/" }
-            ]
-        },
-        {
-            id: "lego-venator",
-            title: "LEGO 75367 Star Wars Gwiezdny Niszczyciel typu Venator",
-            desc: "Krążownik Republiki o długości ponad metra. Pozycja czysto marzycielska — chyba że Mikołaj trafił szóstkę w Totka.",
-            realism: 1,
-            realismText: "0.1% (Wymagany cud w Laponii)",
-            fallbackIcon: "🚀",
-            images: [
-                { src: "img/venator.jpg", label: "LEGO UCS Venator 75367" }
-            ],
-            links: [
-                { label: "Zobacz w Media Expert", url: "https://www.mediaexpert.pl/zabawki/lego/lego/lego-75367-star-wars-gwiezdny-niszczyciel-typu-venator" }
             ]
         }
     ];
@@ -1391,22 +1301,6 @@
                 `</div>`;
             }
 
-            // Pasek realizmu przy pozycjach z górnej półki
-            let realismHtml = "";
-            if (item.realism !== undefined) {
-                realismHtml = `
-                    <div class="realism-wrap">
-                        <div class="realism-label">
-                            <span>Wskaźnik realizmu</span>
-                            <span>${item.realismText}</span>
-                        </div>
-                        <div class="realism-bar">
-                            <div class="realism-fill" style="width: ${item.realism}%;"></div>
-                        </div>
-                    </div>
-                `;
-            }
-
             // Przyciski linków
             let linksHtml = "";
             if (item.links && item.links.length > 0) {
@@ -1517,7 +1411,6 @@
                         ${topBadgeHtml}
                     </div>
                     <div class="item-desc">${item.desc}</div>
-                    ${realismHtml}
                     ${linksHtml ? `<div class="links-wrap">${linksHtml}</div>` : ''}
                     ${bookingSectionHtml}
                 </div>
